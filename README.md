@@ -13,7 +13,7 @@ Skill самостоятельный: его результат не перед�
 Клонировать прямо в папку Claude Code-скиллов:
 
 ```bash
-git clone https://github.com/<owner>/game-web-research.git ~/.claude/skills/game-web-research
+git clone https://github.com/YaroslavKhomenko/game-web-research.git ~/.claude/skills/game-web-research
 ```
 
 Skill сразу становится доступен в Claude Code как `/game-web-research`.
@@ -31,7 +31,7 @@ cd ~/.claude/skills/game-web-research && git pull
 Клонировать репозиторий и подключить prompt-обёртку через симлинк:
 
 ```bash
-git clone https://github.com/<owner>/game-web-research.git ~/.codex/extensions/game-web-research
+git clone https://github.com/YaroslavKhomenko/game-web-research.git ~/.codex/extensions/game-web-research
 mkdir -p ~/.codex/prompts
 ln -sf ~/.codex/extensions/game-web-research/codex/prompts/game-web-research.md \
        ~/.codex/prompts/game-web-research.md
