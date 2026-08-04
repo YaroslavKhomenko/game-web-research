@@ -11,6 +11,8 @@ agent: general-purpose
 
 Проведи Web Research по игре: $ARGUMENTS
 
+> Если `$ARGUMENTS` не подставился (Codex и другие среды не раскрывают эту переменную) — возьми название игры из сообщения пользователя. Поля frontmatter `argument-hint`, `disable-model-invocation`, `context`, `agent` специфичны для Claude Code; в других средах игнорируй их.
+
 Универсальный инструмент Web Research по конкретной игре. Самостоятельный этап: его результат — справочник со ссылками для чтения пользователем, **не** вход для Video Deconstruction или Document Builder.
 
 ## Когда вызывать

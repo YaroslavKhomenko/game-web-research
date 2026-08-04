@@ -2,7 +2,7 @@
 
 AI-agent skill, который собирает проверенные полезные материалы и рабочие ссылки по указанной игре — статьи, видео, подкасты, разборы, Reddit/Discord/wiki, LinkedIn-публикации команды, материалы разработчиков. Результат — локальная HTML-страница плюс рабочие файлы аудита.
 
-Поддерживает две среды: **Claude Code** (нативный формат `SKILL.md`) и **Codex CLI** (через адаптер в `codex/prompts/`). Поведение и формат результата в обеих средах одинаковые.
+Работает в **Claude Code** и **Codex** — обе среды читают один и тот же `SKILL.md`, отличается только каталог установки.
 
 Skill самостоятельный: его результат не передаётся автоматически ни в какой другой процесс. Это инструмент для чтения пользователем.
 
@@ -26,26 +26,35 @@ cd ~/.claude/skills/game-web-research && git pull
 
 ---
 
-## Установка — Codex CLI
+## Установка — Codex
 
-Клонировать репозиторий и подключить prompt-обёртку через симлинк:
+Codex использует тот же формат `SKILL.md`, что и Claude Code, но свой каталог — `~/.codex/skills/`:
 
 ```bash
-git clone https://github.com/YaroslavKhomenko/game-web-research.git ~/.codex/extensions/game-web-research
-mkdir -p ~/.codex/prompts
-ln -sf ~/.codex/extensions/game-web-research/codex/prompts/game-web-research.md \
-       ~/.codex/prompts/game-web-research.md
+git clone https://github.com/YaroslavKhomenko/game-web-research.git ~/.codex/skills/game-web-research
 ```
 
-После этого в Codex CLI доступна команда `/game-web-research`.
-
-> Codex CLI игнорирует YAML-frontmatter в `SKILL.md` (поля `disable-model-invocation`, `context: fork`, `agent: general-purpose` — это специфика Claude Code). Обёртка в `codex/prompts/game-web-research.md` явно говорит Codex'у читать те же `references/*.md`, что использует Claude-версия.
+Перезапусти Codex — скилл появится как `/game-web-research`.
 
 ### Обновление
 
 ```bash
-cd ~/.codex/extensions/game-web-research && git pull
+cd ~/.codex/skills/game-web-research && git pull
 ```
+
+### Одна копия на обе среды
+
+Чтобы не держать два клона, положи репо в нейтральное место и симлинкни:
+
+```bash
+git clone https://github.com/YaroslavKhomenko/game-web-research.git ~/dev/game-web-research
+ln -s ~/dev/game-web-research ~/.claude/skills/game-web-research
+ln -s ~/dev/game-web-research ~/.codex/skills/game-web-research
+```
+
+Теперь `git pull` в `~/dev/game-web-research` обновляет обе среды сразу.
+
+> Frontmatter содержит поля Claude Code (`argument-hint`, `disable-model-invocation`, `context`, `agent`). Codex читает только `name` и `description`, остальное игнорирует. `$ARGUMENTS` в Codex не подставляется — `SKILL.md` явно говорит агенту взять название игры из сообщения пользователя.
 
 ---
 
@@ -88,10 +97,10 @@ cd ~/.codex/extensions/game-web-research && git pull
 
 ## Что нужно
 
-- **AI-агент:** [Claude Code](https://claude.com/claude-code) с поддержкой Skills или [OpenAI Codex CLI](https://github.com/openai/codex) с поддержкой prompts.
+- **AI-агент:** [Claude Code](https://claude.com/claude-code) или Codex — обе среды читают один и тот же `SKILL.md`.
 - **`python3`** — для локального сервера в launcher `open-report.command`.
 - **macOS** — launcher написан под `open` и Safari. На Linux/Windows работает всё, кроме `open-report.command`; сам `index.html` открывается любым браузером напрямую.
-- **Web search & fetch** — у Claude Code инструменты встроены; у Codex CLI убедись, что в окружении доступен web-search MCP-сервер (например, `web-search`), иначе Skill сообщит об ограничении.
+- **Web search & fetch** — у Claude Code инструменты встроены; в Codex убедись, что доступен web-search (встроенный или через MCP), иначе Skill сообщит об ограничении.
 
 ---
 
@@ -112,14 +121,11 @@ game-web-research/
 ├── README.md             — этот файл
 ├── LICENSE               — MIT
 ├── .gitignore
-├── SKILL.md              — вход для Claude Code (frontmatter + алгоритм)
-├── references/           — общая методология, используется обеими средами
-│   ├── research-rules.md — где искать, что считать полезным, антипаттерны
-│   ├── output-format.md  — формат материала, структура index.html, CSS-каркас
-│   └── templates.md      — шаблоны research-log.md, sources.md, open-report.command
-└── codex/
-    └── prompts/
-        └── game-web-research.md  — вход для Codex CLI (адаптер, ссылается на references/)
+├── SKILL.md              — единый вход (Claude Code и Codex): frontmatter + алгоритм
+└── references/           — методология, читается по шагам алгоритма
+    ├── research-rules.md — где искать, что считать полезным, антипаттерны
+    ├── output-format.md  — формат материала, структура index.html, CSS-каркас
+    └── templates.md      — шаблоны research-log.md, sources.md, open-report.command
 ```
 
 ---
